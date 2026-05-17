@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan · May 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0b0d16;
+    --bg2: #12151f;
+    --bg3: #1a1e2e;
+    --cream: #f0e8d8;
+    --cream2: #c8bfaf;
+    --sakura: oklch(72% 0.14 5);
+    --sakura-dim: oklch(72% 0.14 5 / 0.15);
+    --gold: oklch(74% 0.1 75);
+    --gold-dim: oklch(74% 0.1 75 / 0.15);
+    --indigo: oklch(55% 0.12 260);
+  }
+  html, body { background: var(--bg); color: var(--cream); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  #root { min-height: 100vh; }
+
+  /* ── INTRO ── */
+  .intro {
+    position: fixed; inset: 0; background: var(--bg); display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    z-index: 100; transition: opacity 0.9s ease, transform 0.9s ease;
+    overflow: hidden;
+  }
+  .intro.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+
+  .petals-canvas { position: absolute; inset: 0; pointer-events: none; }
+
+  .intro-jp {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(13px, 1.8vw, 18px);
+    letter-spacing: 0.4em;
+    color: var(--sakura);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+    text-transform: uppercase;
+  }
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 10vw, 120px);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+    text-align: center;
+    margin: 16px 0 8px;
+  }
+  .intro-title em { font-style: italic; color: var(--gold); }
+  .intro-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(11px, 1.2vw, 14px);
+    letter-spacing: 0.35em;
+    color: var(--cream2);
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+    text-transform: uppercase;
+  }
+  .intro-line {
+    width: 1px; height: 0; background: var(--sakura); margin: 32px auto;
+    animation: growLine 1.2s ease 1.4s forwards;
+    opacity: 0.6;
+  }
+  .intro-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--cream); background: transparent;
+    border: 1px solid oklch(72% 0.14 5 / 0.4);
+    padding: 14px 40px; cursor: pointer;
+    opacity: 0; animation: fadeUp 0.8s ease 2.4s forwards;
+    transition: all 0.3s; border-radius: 2px;
+  }
+  .intro-btn:hover { background: var(--sakura-dim); border-color: var(--sakura); }
+
+  /* ── MAIN APP ── */
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: oklch(8% 0.04 260 / 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid oklch(100% 0 0 / 0.07);
+    padding: 0 clamp(20px, 5vw, 60px);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 400;
+    color: var(--cream); letter-spacing: 0.08em;
+  }
+  .header-logo span { color: var(--sakura); font-style: italic; }
+  .header-dates {
+    font-size: 11px; letter-spacing: 0.25em; color: var(--cream2);
+    text-transform: uppercase;
+  }
+
+  /* ── CITY NAV ── */
+  .city-nav {
+    display: flex; gap: 0;
+    border-bottom: 1px solid oklch(100% 0 0 / 0.07);
+    padding: 0 clamp(20px, 5vw, 60px);
+    background: var(--bg);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .city-nav::-webkit-scrollbar { display: none; }
+  .city-tab {
+    padding: 18px 28px 16px;
+    background: none; border: none; cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 400; letter-spacing: 0.1em;
+    color: var(--cream2); white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.3s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .city-tab .tab-jp { font-size: 10px; letter-spacing: 0.3em; opacity: 0.5; }
+  .city-tab.active { color: var(--cream); border-bottom-color: var(--sakura); }
+  .city-tab:hover:not(.active) { color: var(--cream); }
+
+  /* ── HERO ── */
+  .city-hero {
+    position: relative; height: clamp(220px, 35vw, 380px);
+    overflow: hidden; display: flex; align-items: flex-end;
+  }
+  .city-hero-bg {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .city-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--bg) 0%, oklch(8% 0.04 260 / 0.5) 50%, transparent 100%);
+  }
+  .city-hero-content {
+    position: relative; z-index: 2;
+    padding: clamp(20px, 4vw, 48px) clamp(20px, 5vw, 60px);
+    width: 100%;
+  }
+  .city-hero-dates {
+    font-size: 11px; letter-spacing: 0.4em; color: var(--sakura);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .city-hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 300; line-height: 1;
+    color: var(--cream);
+  }
+  .city-hero-name em { font-style: italic; color: var(--gold); }
+  .city-hero-jp {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 3vw, 36px); opacity: 0.3;
+    margin-top: 4px; font-weight: 300; letter-spacing: 0.15em;
+    color: var(--cream);
+  }
+
+  /* ── CONTENT ── */
+  .city-content { padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 60px); }
+
+  /* ── TICKETS BANNER ── */
+  .tickets-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .ticket {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg2); border: 1px solid var(--gold-dim);
+    border-radius: 4px; padding: 12px 18px;
+    flex: 1; min-width: 240px;
+  }
+  .ticket-icon { font-size: 20px; flex-shrink: 0; }
+  .ticket-label { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 2px; }
+  .ticket-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: var(--cream); }
+  .ticket-detail { font-size: 11px; color: var(--cream2); margin-top: 2px; }
+
+  /* ── DAYS GRID ── */
+  .days-label {
+    font-size: 10px; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .days-label::after { content: ''; flex: 1; height: 1px; background: oklch(100% 0 0 / 0.08); }
+  .days-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--bg2); border: 1px solid oklch(100% 0 0 / 0.07);
+    border-radius: 4px; overflow: hidden; transition: border-color 0.25s;
+    cursor: pointer;
+  }
+  .day-card:hover { border-color: oklch(100% 0 0 / 0.15); }
+  .day-card.open { border-color: oklch(72% 0.14 5 / 0.3); }
+
+  .day-card-header {
+    display: flex; align-items: center; gap: 20px; padding: 18px 22px;
+  }
+  .day-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; color: oklch(100% 0 0 / 0.12);
+    line-height: 1; flex-shrink: 0; width: 44px; text-align: center;
+  }
+  .day-card.open .day-num { color: var(--sakura); opacity: 0.6; }
+  .day-info { flex: 1; }
+  .day-label {
+    font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 4px;
+  }
+  .day-summary {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; color: var(--cream); font-weight: 400;
+  }
+  .day-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .pill {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid oklch(100% 0 0 / 0.12); color: var(--cream2);
+  }
+  .pill.highlight { border-color: var(--sakura); color: var(--sakura); background: var(--sakura-dim); }
+  .pill.gold { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+  .day-chevron {
+    color: var(--cream2); font-size: 14px; transition: transform 0.3s;
+    flex-shrink: 0; opacity: 0.4;
+  }
+  .day-card.open .day-chevron { transform: rotate(180deg); opacity: 0.8; }
+
+  /* ── DAY BODY ── */
+  .day-body {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+  }
+  .day-card.open .day-body { grid-template-rows: 1fr; }
+  .day-body-inner { overflow: hidden; }
+  .day-slots {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: oklch(100% 0 0 / 0.06);
+    border-top: 1px solid oklch(100% 0 0 / 0.06);
+  }
+  @media (max-width: 640px) {
+    .day-slots { grid-template-columns: 1fr; }
+  }
+  .slot { background: var(--bg3); padding: 20px 22px; }
+  .slot-time {
+    font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 12px; opacity: 0.7;
+  }
+  .slot-item { margin-bottom: 12px; }
+  .slot-item:last-child { margin-bottom: 0; }
+  .slot-icon { font-size: 14px; margin-bottom: 4px; opacity: 0.7; }
+  .slot-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; color: var(--cream); line-height: 1.3;
+  }
+  .slot-note { font-size: 11px; color: var(--cream2); margin-top: 3px; line-height: 1.5; }
+  .slot-tag {
+    display: inline-block; font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 2px;
+    margin-top: 5px;
+  }
+  .slot-tag.confirmed { background: oklch(62% 0.15 145 / 0.2); color: oklch(62% 0.15 145); }
+  .slot-tag.tbd { background: oklch(100% 0 0 / 0.06); color: var(--cream2); }
+
+  /* ── MAPS SECTION ── */
+  .maps { margin-top: 48px; }
+  .maps-title {
+    font-size: 10px; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .maps-title::after { content: ''; flex: 1; height: 1px; background: oklch(100% 0 0 / 0.08); }
+  .maps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .map-thumb {
+    background: var(--bg2);
+    border: 1px solid oklch(100% 0 0 / 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: border-color 0.25s, transform 0.25s;
+    display: flex; flex-direction: column;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+    padding: 0;
+  }
+  .map-thumb:hover {
+    border-color: var(--sakura);
+    transform: translateY(-2px);
+  }
+  .map-thumb-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #f5f1e8;
+    overflow: hidden;
+  }
+  .map-thumb-preview embed,
+  .map-thumb-preview iframe,
+  .map-thumb-preview object {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    border: none;
+  }
+  .map-thumb-zoom {
+    position: absolute; top: 12px; right: 12px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: oklch(8% 0.04 260 / 0.7);
+    color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    backdrop-filter: blur(6px);
+    border: 1px solid oklch(100% 0 0 / 0.18);
+  }
+  .map-thumb-body { padding: 14px 18px 16px; }
+  .map-thumb-label {
+    font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--sakura); margin-bottom: 4px;
+  }
+  .map-thumb-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; color: var(--cream);
+  }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200;
+    background: oklch(5% 0.02 260 / 0.92);
+    backdrop-filter: blur(8px);
+    display: flex; flex-direction: column;
+    padding: clamp(20px, 4vw, 48px);
+    animation: lbFade 0.25s ease;
+  }
+  @keyframes lbFade { from { opacity: 0; } to { opacity: 1; } }
+  .lightbox-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; gap: 16px; flex-wrap: wrap;
+    color: var(--cream);
+  }
+  .lightbox-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--sakura); margin-bottom: 6px;
+  }
+  .lightbox-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 300;
+  }
+  .lightbox-actions { display: flex; gap: 10px; }
+  .lightbox-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cream2); border: 1px solid oklch(100% 0 0 / 0.15);
+    background: transparent; padding: 8px 16px; border-radius: 3px;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .lightbox-btn:hover { color: var(--cream); border-color: var(--sakura); background: var(--sakura-dim); }
+  .lightbox-frame {
+    flex: 1; min-height: 0;
+    background: #fff;
+    border: 1px solid oklch(100% 0 0 / 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .lightbox-frame embed,
+  .lightbox-frame iframe,
+  .lightbox-frame object {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+
+  /* ── EXTRAS SECTION ── */
+  .extras { margin-top: 48px; }
+  .extras-title {
+    font-size: 10px; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .extras-title::after { content: ''; flex: 1; height: 1px; background: oklch(100% 0 0 / 0.08); }
+  .extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .extra-card {
+    background: var(--bg2); border: 1px solid oklch(100% 0 0 / 0.07);
+    border-radius: 4px; padding: 16px 18px;
+  }
+  .extra-card-icon { font-size: 18px; margin-bottom: 8px; }
+  .extra-card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--cream); margin-bottom: 4px;
+  }
+  .extra-card-note { font-size: 11px; color: var(--cream2); line-height: 1.5; }
+
+  /* ── PLACES VIEW ── */
+  .places-view { padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 60px); }
+  .places-header { margin-bottom: 36px; }
+  .places-header-dates { font-size: 11px; letter-spacing: 0.4em; color: var(--sakura); text-transform: uppercase; margin-bottom: 8px; }
+  .places-header-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 4vw, 48px); font-weight: 300; color: var(--cream); }
+  .places-header-sub { font-size: 12px; color: var(--cream2); margin-top: 6px; }
+  .places-print-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cream2); border: 1px solid oklch(100% 0 0 / 0.15);
+    background: transparent; padding: 8px 18px; border-radius: 3px;
+    cursor: pointer; transition: all 0.2s; margin-top: 16px;
+  }
+  .places-print-btn:hover { color: var(--cream); border-color: var(--sakura); background: var(--sakura-dim); }
+  .places-cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .places-city-block { background: var(--bg2); border: 1px solid oklch(100% 0 0 / 0.07); border-radius: 4px; overflow: hidden; }
+  .places-city-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400;
+    color: var(--cream); padding: 18px 20px 12px;
+    border-bottom: 1px solid oklch(100% 0 0 / 0.07);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .places-city-jp { font-size: 13px; color: var(--cream2); opacity: 0.5; letter-spacing: 0.15em; }
+  .places-cat { padding: 14px 20px 0; }
+  .places-cat:last-child { padding-bottom: 18px; }
+  .places-cat-label {
+    font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--cream2); opacity: 0.6; margin-bottom: 8px;
+  }
+  .places-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13px; color: var(--cream); padding: 4px 0;
+    border-bottom: 1px solid oklch(100% 0 0 / 0.04);
+    line-height: 1.4;
+  }
+  .places-item:last-child { border-bottom: none; }
+  .places-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--sakura); flex-shrink: 0; margin-top: 6px; opacity: 0.6; }
+
+  @media print {
+    .header, .city-nav, .route-bar, .tweaks-panel, .places-print-btn { display: none !important; }
+    body { background: #fff !important; color: #111 !important; }
+    .places-view { padding: 20px !important; }
+    .places-city-block { background: #f9f9f9 !important; border: 1px solid #ddd !important; break-inside: avoid; }
+    .places-city-title { color: #111 !important; }
+    .places-item { color: #222 !important; }
+    .places-cat-label { color: #666 !important; }
+    .places-header-dates { color: #888 !important; }
+    .places-header-title { color: #111 !important; font-size: 28px !important; }
+    .places-header-sub { color: #555 !important; }
+    .places-cities { grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; }
+  }
+
+  /* ── MAP VIEW ── */
+  .map-view { display: flex; flex-direction: column; flex: 1; min-height: calc(100vh - 130px); }
+  .map-header {
+    padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 60px) 20px;
+  }
+  .map-header-dates { font-size: 11px; letter-spacing: 0.4em; color: var(--sakura); text-transform: uppercase; margin-bottom: 8px; }
+  .map-header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 48px); font-weight: 300; color: var(--cream);
+  }
+  .map-header-sub { font-size: 12px; color: var(--cream2); margin-top: 6px; letter-spacing: 0.05em; }
+  .map-legend {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    padding: 0 clamp(20px, 5vw, 60px) 16px;
+  }
+  .map-legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--cream2); letter-spacing: 0.1em;
+  }
+  .map-legend-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .map-frame-wrap {
+    flex: 1; margin: 0 clamp(20px, 5vw, 60px) clamp(24px, 4vw, 48px);
+    border-radius: 6px; overflow: hidden;
+    border: 1px solid oklch(100% 0 0 / 0.1);
+    min-height: 500px; position: relative;
+    background: var(--bg2);
+  }
+  .map-frame-wrap iframe {
+    width: 100%; height: 100%; position: absolute; inset: 0;
+    border: none; filter: invert(0.92) hue-rotate(185deg) saturate(0.9) brightness(0.95);
+  }
+  .map-open-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cream2); border: 1px solid oklch(100% 0 0 / 0.15);
+    background: transparent; padding: 8px 16px; border-radius: 3px;
+    cursor: pointer; text-decoration: none; transition: all 0.2s;
+    margin: 0 clamp(20px, 5vw, 60px) clamp(24px, 4vw, 48px);
+  }
+  .map-open-btn:hover { color: var(--cream); border-color: var(--sakura); background: var(--sakura-dim); }
+
+  /* ── ROUTE BAR ── */
+  .route-bar {
+    background: var(--bg2); border-top: 1px solid oklch(100% 0 0 / 0.07);
+    padding: 24px clamp(20px, 5vw, 60px);
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    flex-wrap: wrap;
+  }
+  .route-city {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; letter-spacing: 0.1em; color: var(--cream2);
+    padding: 6px 14px; transition: color 0.2s; cursor: pointer;
+  }
+  .route-city:hover, .route-city.active { color: var(--cream); }
+  .route-arrow { color: var(--sakura); opacity: 0.4; font-size: 12px; padding: 0 2px; }
+
+  /* ── TWEAKS ── */
+  .tweaks-panel {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    background: oklch(12% 0.04 260 / 0.97); backdrop-filter: blur(20px);
+    border: 1px solid oklch(100% 0 0 / 0.12); border-radius: 8px;
+    padding: 20px 22px; width: 260px;
+    box-shadow: 0 20px 60px oklch(0% 0 0 / 0.5);
+    display: none;
+  }
+  .tweaks-panel.visible { display: block; }
+  .tweaks-title {
+    font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--cream2); margin-bottom: 16px;
+  }
+  .tweak-row { margin-bottom: 14px; }
+  .tweak-label { font-size: 11px; color: var(--cream2); margin-bottom: 6px; }
+  .tweak-options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tweak-btn {
+    font-size: 10px; letter-spacing: 0.15em; padding: 4px 10px;
+    border-radius: 3px; border: 1px solid oklch(100% 0 0 / 0.15);
+    background: transparent; color: var(--cream2); cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .tweak-btn.active { border-color: var(--sakura); color: var(--sakura); background: var(--sakura-dim); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes growLine {
+    from { height: 0; opacity: 0; }
+    to { height: 60px; opacity: 0.6; }
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-10px) rotate(0deg) translateX(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(105vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+</style>
+<template id="__bundler_thumbnail" data-bg-color="#0b0d16">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <!-- Dark background -->
+    <rect width="400" height="300" fill="#0b0d16"/>
+    <!-- Sakura petals -->
+    <ellipse cx="80" cy="60" rx="12" ry="7" fill="oklch(72% 0.14 5)" opacity="0.7" transform="rotate(-20 80 60)"/>
+    <ellipse cx="320" cy="80" rx="9" ry="5" fill="oklch(72% 0.14 5)" opacity="0.5" transform="rotate(30 320 80)"/>
+    <ellipse cx="200" cy="40" rx="10" ry="6" fill="oklch(72% 0.14 5)" opacity="0.4" transform="rotate(10 200 40)"/>
+    <!-- Japanese kanji -->
+    <text x="200" y="175" font-family="serif" font-size="110" fill="#f0e8d8" opacity="0.08" text-anchor="middle" dominant-baseline="middle">日本</text>
+    <!-- Title -->
+    <text x="200" y="148" font-family="serif" font-size="38" fill="#f0e8d8" font-weight="300" text-anchor="middle" letter-spacing="6">Japan</text>
+    <!-- Subtitle -->
+    <text x="200" y="180" font-family="sans-serif" font-size="11" fill="#c8bfaf" text-anchor="middle" letter-spacing="5">HONEYMOON 2026</text>
+    <!-- Line -->
+    <line x1="200" y1="200" x2="200" y2="230" stroke="oklch(72% 0.14 5)" stroke-width="1" opacity="0.5"/>
+  </svg>
+</template>
+<template id="__bundler_thumbnail" data-bg-color="#0b0d16">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="300" fill="#0b0d16"/>
+    <!-- Torii gate silhouette -->
+    <rect x="160" y="80" width="80" height="8" rx="2" fill="oklch(72% 0.14 5 / 0.9)"/>
+    <rect x="150" y="95" width="100" height="6" rx="2" fill="oklch(72% 0.14 5 / 0.7)"/>
+    <rect x="175" y="103" width="10" height="90" rx="2" fill="oklch(72% 0.14 5 / 0.8)"/>
+    <rect x="215" y="103" width="10" height="90" rx="2" fill="oklch(72% 0.14 5 / 0.8)"/>
+    <!-- Petals -->
+    <ellipse cx="130" cy="120" rx="5" ry="3" fill="oklch(72% 0.14 5 / 0.5)" transform="rotate(-20 130 120)"/>
+    <ellipse cx="270" cy="100" rx="4" ry="2.5" fill="oklch(72% 0.14 5 / 0.4)" transform="rotate(15 270 100)"/>
+    <ellipse cx="145" cy="160" rx="4" ry="2.5" fill="oklch(72% 0.14 5 / 0.35)" transform="rotate(-10 145 160)"/>
+    <ellipse cx="260" cy="145" rx="5" ry="3" fill="oklch(72% 0.14 5 / 0.45)" transform="rotate(25 260 145)"/>
+    <!-- Text -->
+    <text x="200" y="230" textAnchor="middle" fontFamily="serif" fontSize="22" fill="#f0e8d8" letterSpacing="8" opacity="0.9">日本</text>
+    <text x="200" y="255" textAnchor="middle" fontFamily="sans-serif" fontSize="9" fill="#c8bfaf" letterSpacing="5" opacity="0.6">HONEYMOON 2026</text>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "sakura",
+  "heroStyle": "pattern",
+  "density": "comfortable"
+}/*EDITMODE-END*/;
+
+// ── DATA ──────────────────────────────────────────────────────
+const CITIES = [
+  {
+    id: 'tokyo',
+    name: 'Tokyo',
+    jp: '東京',
+    dates: 'May 19 – 23',
+    nights: '4 nights',
+    hotel: 'Hoshinoya Tokyo',
+    hotelRes: null,
+    color: 'sakura',
+    days: [
+      {
+        num: 1,
+        date: 'Tue, May 19',
+        label: 'Day One',
+        summary: 'Arrival — DFW to Tokyo',
+        pills: [{ label: 'AA 175 · Premium Economy', type: 'gold' }, { label: 'Hoshinoya Check-in', type: 'gold' }],
+        morning: [{ icon: '✈️', name: 'DFW → HND · AA 175', note: '10:45 AM departure · Premium Economy (P) · Seats 16J + 16L · Meals: Lunch & Snack', tag: 'confirmed' }],
+        afternoon: [{ icon: '🛬', name: 'Arrive HND @ 2:20PM (May 20)', note: 'Tokyo Haneda · Private car to Hoshinoya Tokyo · ~2:30PM check-in', tag: 'confirmed' }],
+        night: [{ icon: '🍣', name: 'Sushi · Neighborhood Spot', note: 'Explore the area, find your first sushi', tag: null }],
+      },
+      {
+        num: 2,
+        date: 'Tue, May 20',
+        label: 'Day Two',
+        summary: 'Shibuya & Sky Tower',
+        pills: [{ label: 'Free Morning' }, { label: 'Shibuya Sky', type: 'highlight' }],
+        morning: [{ icon: '☕', name: 'Free Morning', note: 'Sleep in. Room service. Wander.' }],
+        afternoon: [{ icon: '🚶', name: 'Shibuya Crossing', note: 'The most famous intersection on earth. Shopping nearby.' }],
+        night: [{ icon: '🌆', name: 'Shibuya Sky Tower', note: '~6:00PM · Rooftop views over Tokyo at dusk', tag: 'confirmed' }],
+      },
+      {
+        num: 3,
+        date: 'Wed, May 21',
+        label: 'Day Three',
+        summary: 'TeamLab & Baseball Night',
+        pills: [{ label: 'TeamLab 2:30PM', type: 'highlight' }, { label: 'Baseball', type: 'highlight' }],
+        morning: [{ icon: '🐟', name: 'Tsukiji Fish Market Tour', note: '@ 11:30AM · Fresh sashimi for breakfast' }],
+        afternoon: [{ icon: '🎨', name: 'TeamLab Borderless', note: 'May 21 @ 2:30PM · Code: APAF3XRUPLMP', tag: 'confirmed' }],
+        night: [{ icon: '⚾', name: 'Tokyo Yakult Swallows vs. Yomiuri Giants', note: 'Meiji Jingu Stadium · Order #639810719', tag: 'confirmed' }],
+      },
+      {
+        num: 4,
+        date: 'Thu, May 22',
+        label: 'Day Four',
+        summary: 'Yokohama Day Trip',
+        pills: [{ label: 'Day Trip' }],
+        morning: [{ icon: '🌸', name: 'Free Morning in Tokyo', note: 'Nakameguro canal walk, coffee' }],
+        afternoon: [{ icon: '🏙️', name: 'Yokohama Chinatown', note: 'Largest Chinatown in Japan · Minato Mirai waterfront' }],
+        night: [{ icon: '🥩', name: 'Nakameguro — Omakase Wagyu', note: '¥125/pp · T. Nakameguro restaurant', tag: 'confirmed' }],
+      },
+    ],
+    extras: [
+      { icon: '🛍️', name: 'Shopping', note: 'Ginza vintage — Ragtag & Brandoff' },
+      { icon: '🥩', name: 'Ginza Wagyu Steak', note: 'For another evening' },
+      { icon: '🍱', name: 'Sushi Bar Nigrite', note: 'Highly recommended' },
+      { icon: '🍱', name: 'Manten Sushi Marunouchi', note: 'Omakase favorite' },
+    ],
+    tickets: [
+      { icon: '✈️', label: 'DFW → HND · AA 175', detail: 'May 19 · 10:45 AM → 2:20 PM (May 20) · Premium Economy · Seats 16J, 16L' },
+      { icon: '🎨', label: 'TeamLab Borderless', detail: 'May 21 · 2:30PM · APAF3XRUPLMP' },
+      { icon: '⚾', label: 'Giants vs. Swallows', detail: 'May 21 · Meiji Jingu · #639810719' },
+    ],
+  },
+  {
+    id: 'kyoto',
+    name: 'Kyoto',
+    jp: '京都',
+    dates: 'May 23 – 26',
+    nights: '3 nights',
+    hotel: 'Hyatt Regency Kyoto',
+    hotelRes: '73294427500687',
+    color: 'gold',
+    days: [
+      {
+        num: 1,
+        date: 'Sat, May 23',
+        label: 'Day One',
+        summary: 'Shinkansen Arrival',
+        pills: [{ label: 'Nozomi 269 · Green Car', type: 'gold' }, { label: 'JR Kansai Pass', type: 'gold' }],
+        morning: [{ icon: '☕', name: 'Last Morning in Tokyo', note: 'Pack up · Check out of Hoshinoya' }],
+        afternoon: [
+          { icon: '🚄', name: 'Tokyo Station → Kyoto · Nozomi 269', note: '16:39 → 18:51 · 2h 12m · Platform 17 · Green Car · Car 8, Seats 2-C + 2-D · Booking GMT523796', tag: 'confirmed' },
+        ],
+        night: [
+          { icon: '🏯', name: 'Hotel Check-In', note: 'Hyatt Regency Kyoto · Res# 73294427500687' },
+          { icon: '🍜', name: 'Dinner in Neighborhood', note: 'Local spot near the hotel' },
+        ],
+      },
+      {
+        num: 2,
+        date: 'Sat, May 24',
+        label: 'Day Two',
+        summary: 'Arashiyama & Gion',
+        pills: [{ label: 'Bamboo Forest', type: 'highlight' }, { label: 'Gion District' }],
+        morning: [
+          { icon: '🎋', name: 'Arashiyama Bamboo Grove', note: 'Early morning before the crowds' },
+          { icon: '⛩️', name: 'Tenryu-ji Shrine', note: 'UNESCO World Heritage garden' },
+        ],
+        afternoon: [
+          { icon: '🏮', name: 'Gion District Walking Tour', note: 'Old Kyoto — chance to spot geisha' },
+          { icon: '🍣', name: 'Lunch @ Gion Sushi Shokichi', note: 'Intimate sushi bar in the heart of Gion' },
+        ],
+        night: [{ icon: '🍶', name: 'Dinner in Gion District', note: 'Evening in the lantern-lit streets' }],
+      },
+      {
+        num: 3,
+        date: 'Sun, May 25',
+        label: 'Day Three',
+        summary: 'Hikiniku Omelette & Nara',
+        pills: [{ label: '🦌 Nara Deer Park', type: 'highlight' }],
+        morning: [{ icon: '🍳', name: 'Hikiniku to Come', note: 'Famous omelette spot — arrive early*' }],
+        afternoon: [{ icon: '🦌', name: 'NARA Deer Park!!', note: 'Free-roaming sacred deer · Todai-ji Temple' }],
+        night: [{ icon: '✨', name: 'Free Space', note: 'Relax, explore, or find a hidden dinner spot' }],
+      },
+      {
+        num: 4,
+        date: 'Mon, May 26',
+        label: 'Day Four',
+        summary: 'Fushimi Inari & Nishiki Market',
+        pills: [{ label: 'Fushimi Inari', type: 'highlight' }],
+        morning: [
+          { icon: '⛩️', name: 'Fushimi Inari-Taisha', note: 'Thousand torii gates at sunrise' },
+          { icon: '🧴', name: 'Le Labo Match', note: 'Near Nishiki — pick up a fragrance' },
+        ],
+        afternoon: [
+          { icon: '🥢', name: 'Nishiki Market', note: '"Kyoto\'s Kitchen" — bring your appetite' },
+          { icon: '🧥', name: 'BRING Vintage', note: 'Vintage shopping in Kyoto' },
+        ],
+        night: [{ icon: '🍽️', name: 'Dinner in Neighborhood', note: 'Last night in Kyoto' }],
+      },
+    ],
+    extras: [
+      { icon: '🍡', name: 'Mochimochi Kyoto', note: 'Famous mochi shop' },
+      { icon: '🛍️', name: 'Luxury Vintage', note: 'Brandoff Kyoto location' },
+      { icon: '🍵', name: 'Tea Ceremony', note: 'teaceremonyjuan.com' },
+      { icon: '🐒', name: 'Snow Monkeys', note: 'Optional side trip' },
+    ],
+    tickets: [
+      { icon: '🚄', label: 'Nozomi 269 · Tokyo → Kyoto', detail: 'May 23 · 16:39 → 18:51 · Green Car · Car 8, 2-C & 2-D · Booking GMT523796' },
+      { icon: '🎫', label: 'JR West Kansai Area Pass', detail: '4-Day E-ticket · 2 Adults · Booking CWB392837' },
+    ],
+  },
+  {
+    id: 'osaka',
+    name: 'Osaka',
+    jp: '大阪',
+    dates: 'May 26 – 29',
+    nights: '3 nights',
+    hotel: 'Moxy Osaka Honmachi',
+    hotelRes: '73294431140885',
+    color: 'sakura',
+    days: [
+      {
+        num: 1,
+        date: 'Wed, May 27',
+        label: 'Day One',
+        summary: 'Arrival & Namba Nights',
+        pills: [{ label: 'JR Kansai Pass', type: 'gold' }],
+        morning: [{ icon: '🚄', name: 'Kyoto → Osaka via Shinkansen', note: 'Covered by JR West Kansai Area Pass · Booking CWB392837', tag: 'confirmed' }],
+        afternoon: [{ icon: '🏨', name: 'Hotel Check-In', note: 'Moxy Osaka Honmachi · Res# 73294431140885' }],
+        night: [
+          { icon: '🏙️', name: 'Minami — Namba Station', note: 'Vibrant nightlife district' },
+          { icon: '🎨', name: 'Amerikamura', note: 'Street art & fashion hub' },
+          { icon: '🛍️', name: 'Shinsaibashi Shopping Arcade', note: 'Japan\'s longest covered shopping street' },
+        ],
+      },
+      {
+        num: 2,
+        date: 'Wed, May 28',
+        label: 'Day Two',
+        summary: 'Sumo & Conveyor Belt Sushi',
+        pills: [{ label: 'Osaka Sumo', type: 'highlight' }],
+        morning: [{ icon: '🌅', name: 'Free Space', note: 'Sleep in, explore the neighborhood' }],
+        afternoon: [
+          { icon: '🤼', name: 'Osaka Sumo', note: 'Watch live sumo wrestling' },
+          { icon: '🍣', name: 'Conveyor Belt Sushi', note: 'Kaiten-zushi — fresh sushi on the belt' },
+        ],
+        night: [{ icon: '🍽️', name: 'Dinner', note: 'TBD', tag: 'tbd' }],
+      },
+      {
+        num: 3,
+        date: 'Thu, May 29',
+        label: 'Day Three',
+        summary: 'Osaka → Okinawa',
+        pills: [{ label: 'Flight ESK94K', type: 'gold' }],
+        morning: [
+          { icon: '🍳', name: 'Breakfast in Neighborhood', note: 'Last morning in Osaka' },
+          { icon: '✈️', name: 'Osaka → Okinawa', note: 'Flying out of ITM · 2:05PM · Booking: ESK94K', tag: 'confirmed' },
+        ],
+        afternoon: [{ icon: '✈️', name: 'Osaka → Okinawa @ 2:05PM', note: 'ITM Airport · Booking #: ESK94K', tag: 'confirmed' }],
+        night: [{ icon: '🌺', name: 'Dinner in Okinawa', note: 'First night on the island' }],
+      },
+    ],
+    extras: [
+      { icon: '🍣', name: 'Genki Sushi', note: 'Fun conveyor belt sushi' },
+      { icon: '🏮', name: 'Yumetonbo Osaka', note: 'Local favorite' },
+      { icon: '🥃', name: 'Suntory Yamazaki Distillery', note: 'Optional whisky tasting' },
+      { icon: '🍺', name: 'Asahi Beer Tour', note: 'Optional — Ibaraki brewery' },
+    ],
+    tickets: [
+      { icon: '✈️', label: 'Osaka → Okinawa Flight', detail: 'May 29 · 2:05PM · ITM · Booking: ESK94K · Alec: 1312250671762 · Carly: 1312250671761' },
+    ],
+  },
+  {
+    id: 'okinawa',
+    name: 'Okinawa',
+    jp: '沖縄',
+    dates: 'May 29 – Jun 2',
+    nights: '4 nights',
+    hotel: 'Halekulani Okinawa',
+    hotelRes: '73296101119089',
+    color: 'indigo',
+    days: [
+      {
+        num: 1,
+        date: 'Thu, May 29',
+        label: 'Day One',
+        summary: 'Island Arrival',
+        pills: [{ label: 'Halekulani Resort', type: 'gold' }],
+        morning: [{ icon: '✨', name: 'Free Space', note: 'Check-in · Halekulani Okinawa · Res# 73296101119089' }],
+        afternoon: [{ icon: '🏖️', name: 'Beach', note: 'Crystal-clear Okinawan waters' }],
+        night: [{ icon: '🛎️', name: 'Room Service', note: 'Relax in the room tonight' }],
+      },
+      {
+        num: 2,
+        date: 'Fri, May 30',
+        label: 'Day Two',
+        summary: 'Halekulani Resort Day',
+        pills: [{ label: 'Resort Day', type: 'highlight' }],
+        morning: [{ icon: '🍳', name: 'Breakfast at Halekulani', note: 'Oceanfront breakfast at the resort' }],
+        afternoon: [{ icon: '🌊', name: 'Resort Day', note: 'Pools, beach, spa — fully unwind' }],
+        night: [{ icon: '🍽️', name: 'Dinner in Neighborhood', note: 'Local Okinawan cuisine' }],
+      },
+      {
+        num: 3,
+        date: 'Sat, May 31',
+        label: 'Day Three',
+        summary: 'Pool, Spa & Relaxation',
+        pills: [],
+        morning: [{ icon: '🥐', name: 'Neighborhood Breakfast', note: 'Explore a local café' }],
+        afternoon: [{ icon: '🧖', name: 'Pool & Spa', note: 'The perfect afternoon' }],
+        night: [{ icon: '🍽️', name: 'Dinner', note: 'TBD', tag: 'tbd' }],
+      },
+      {
+        num: 4,
+        date: 'Mon, Jun 1',
+        label: 'Day Four',
+        summary: 'Last Day on the Island',
+        pills: [{ label: 'Final Day', type: 'highlight' }],
+        morning: [{ icon: '🌅', name: 'Sunrise & Coffee', note: 'Slow morning · Take it all in' }],
+        afternoon: [{ icon: '🌊', name: 'Beach & Pool', note: 'One last swim · pack up' }],
+        night: [{ icon: '🥂', name: 'Final Dinner Together', note: 'Sunset table · celebrate the trip' }],
+      },
+      {
+        num: 5,
+        date: 'Tue, Jun 2',
+        label: 'Day Five',
+        summary: 'Homeward Bound',
+        pills: [{ label: 'AA 176 · Premium Economy', type: 'gold' }, { label: 'Confirmation YRQUYO', type: 'gold' }],
+        morning: [{ icon: '✈️', name: 'Okinawa → Tokyo HND', note: 'Domestic flight back to Haneda' }],
+        afternoon: [{ icon: '✈️', name: 'HND → DFW · AA 176', note: '4:30 PM departure · Arrives DFW 2:30 PM · Premium Economy (W) · Seats 18C + 18A · Meals: Dinner & Snack · Confirmation YRQUYO', tag: 'confirmed' }],
+        night: [{ icon: '🏠', name: 'Home — DFW', note: 'Memories for a lifetime ✈ 🌸' }],
+      },
+    ],
+    extras: [],
+    tickets: [
+      { icon: '✈️', label: 'HND → DFW · AA 176', detail: 'Jun 2 · 4:30 PM → 2:30 PM · Premium Economy · Seats 18C, 18A · Confirmation YRQUYO' },
+    ],
+    maps: [
+      { src: 'resortmap.pdf', label: 'Halekulani Okinawa', name: 'Resort Map' },
+      { src: 'areamap.pdf', label: 'Surrounding Area', name: 'Area Map' },
+    ],
+  },
+];
+
+// ── PETAL CANVAS ────────────────────────────────────────────
+function Petals() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const petals = Array.from({ length: 30 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      size: 4 + Math.random() * 6,
+      speed: 1 + Math.random() * 2,
+      drift: (Math.random() - 0.5) * 1.5,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.06,
+      opacity: 0.3 + Math.random() * 0.5,
+    }));
+
+    let raf;
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      petals.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rot += p.rotSpeed;
+        if (p.y > canvas.height + 20) {
+          p.y = -20; p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = `oklch(72% 0.14 5)`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={canvasRef} className="petals-canvas" />;
+}
+
+// ── CITY HERO PATTERN ────────────────────────────────────────
+function CityHeroBg({ city }) {
+  const patterns = {
+    tokyo: (
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="seigaiha" x="0" y="0" width="60" height="45" patternUnits="userSpaceOnUse">
+            <circle cx="30" cy="45" r="30" fill="none" stroke="oklch(72% 0.14 5 / 0.12)" strokeWidth="1"/>
+            <circle cx="0" cy="45" r="30" fill="none" stroke="oklch(72% 0.14 5 / 0.12)" strokeWidth="1"/>
+            <circle cx="60" cy="45" r="30" fill="none" stroke="oklch(72% 0.14 5 / 0.12)" strokeWidth="1"/>
+            <circle cx="15" cy="22.5" r="30" fill="none" stroke="oklch(72% 0.14 5 / 0.08)" strokeWidth="0.5"/>
+            <circle cx="45" cy="22.5" r="30" fill="none" stroke="oklch(72% 0.14 5 / 0.08)" strokeWidth="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#seigaiha)"/>
+        <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
+          fontFamily="serif" fontSize="200" opacity="0.04" fill="oklch(90% 0 0)">東</text>
+      </svg>
+    ),
+    kyoto: (
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="asanoha" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+            <line x1="20" y1="0" x2="20" y2="40" stroke="oklch(74% 0.1 75 / 0.1)" strokeWidth="0.5"/>
+            <line x1="0" y1="20" x2="40" y2="20" stroke="oklch(74% 0.1 75 / 0.1)" strokeWidth="0.5"/>
+            <line x1="0" y1="0" x2="40" y2="40" stroke="oklch(74% 0.1 75 / 0.07)" strokeWidth="0.5"/>
+            <line x1="40" y1="0" x2="0" y2="40" stroke="oklch(74% 0.1 75 / 0.07)" strokeWidth="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#asanoha)"/>
+        <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
+          fontFamily="serif" fontSize="200" opacity="0.04" fill="oklch(90% 0 0)">京</text>
+      </svg>
+    ),
+    osaka: (
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="kikko" x="0" y="0" width="48" height="28" patternUnits="userSpaceOnUse">
+            <polygon points="12,0 36,0 48,14 36,28 12,28 0,14" fill="none"
+              stroke="oklch(72% 0.14 5 / 0.1)" strokeWidth="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#kikko)"/>
+        <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
+          fontFamily="serif" fontSize="200" opacity="0.04" fill="oklch(90% 0 0)">阪</text>
+      </svg>
+    ),
+    okinawa: (
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="wave" x="0" y="0" width="80" height="20" patternUnits="userSpaceOnUse">
+            <path d="M0 10 Q20 0 40 10 Q60 20 80 10" fill="none"
+              stroke="oklch(55% 0.12 260 / 0.2)" strokeWidth="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#wave)"/>
+        <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
+          fontFamily="serif" fontSize="200" opacity="0.04" fill="oklch(90% 0 0)">縄</text>
+      </svg>
+    ),
+  };
+  return (
+    <div className="city-hero-bg" style={{ background: 'var(--bg2)' }}>
+      {patterns[city.id]}
+    </div>
+  );
+}
+
+// ── DAY CARD ────────────────────────────────────────────────
+function DayCard({ day, idx }) {
+  const [open, setOpen] = useState(idx === 0);
+
+  const slots = [
+    { time: 'Morning', items: day.morning },
+    { time: 'Afternoon', items: day.afternoon },
+    { time: 'Night', items: day.night },
+  ];
+
+  return (
+    <div className={`day-card ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}>
+      <div className="day-card-header">
+        <div className="day-num">{String(day.num).padStart(2, '0')}</div>
+        <div className="day-info">
+          <div className="day-label">{day.date}</div>
+          <div className="day-summary">{day.summary}</div>
+          <div className="day-pills">
+            {day.pills.map((p, i) => (
+              <span key={i} className={`pill ${p.type || ''}`}>{p.label}</span>
+            ))}
+          </div>
+        </div>
+        <div className="day-chevron">▾</div>
+      </div>
+      <div className="day-body">
+        <div className="day-body-inner">
+          <div className="day-slots">
+            {slots.map(slot => (
+              <div key={slot.time} className="slot" onClick={e => e.stopPropagation()}>
+                <div className="slot-time">{slot.time}</div>
+                {slot.items && slot.items.length > 0 ? slot.items.map((item, i) => (
+                  <div key={i} className="slot-item">
+                    <div className="slot-icon">{item.icon}</div>
+                    <div className="slot-name">{item.name}</div>
+                    {item.note && <div className="slot-note">{item.note}</div>}
+                    {item.tag === 'confirmed' && <span className="slot-tag confirmed">Confirmed ✓</span>}
+                    {item.tag === 'tbd' && <span className="slot-tag tbd">TBD</span>}
+                  </div>
+                )) : (
+                  <div className="slot-item">
+                    <div className="slot-note" style={{opacity:0.4}}>Free time</div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── PLACES DATA ─────────────────────────────────────────────
+const PLACES = {
+  tokyo: [
+    { cat: '🏨 Stay', items: ['HOSHINOYA Tokyo'] },
+    { cat: '⛩️ Sights & Culture', items: [
+      'Sensō-ji', 'Asakusa Shrine', 'Meiji Jingu', 'Shinjuku Gyoen National Garden',
+      'Koishikawa Korakuen', 'Sankeien Garden', 'Tokyo Dome', 'SKYTREE GALLERY',
+      'Meiji Jingu Baseball Stadium', 'Ginza Six Rooftop Garden', 'Omoide Yokocho Memory Lane',
+      'Tokyu Plaza Harajuku', 'Roppongi Hills',
+    ]},
+    { cat: '🎨 Experience', items: [
+      'teamLab Planets TOKYO DMM', 'teamLab Borderless: MORI Building',
+      'Ryogoku Kokugikan Sumo Arena', 'One Minute Gallery (Watches)',
+      'Shibuya Sky', 'Odaiba Beach', 'Minatomiral', 'Yokohama Chinatown',
+    ]},
+    { cat: '🍽️ Eat & Drink', items: [
+      'Fish Market Tsukiji Outer Market', 'Toyosu Market',
+      'T Nakameguro | Wagyu T-bone', 'Ginza Steak Shibuya',
+      'Manten Sushi Marunouchi', 'Ebisu Sushi Hatsume',
+      'Shinjuku Sushi Bar Nigirite', 'Shibuya Sushi Labo [Omakase]',
+      'Shinpachi Shokudo Shinjuku', 'Tokyo Yakiniku Kuroki',
+      'Gonpachi Nishi-Azabu', 'YANAKA COFFEE Ueno Marui',
+    ]},
+    { cat: '🛍️ Shop & Explore', items: [
+      'Ginza', 'Harajuku', 'Akihabara', 'Roppongi', 'Kanda', 'Shinbashi',
+      'Cat Street', 'Shibuya Crossing',
+      'NUIR', 'SALAMANCA', 'CARA Shibuya PARCO Store',
+      'AURA JAPON TOKYO', 'MUJI Ginza',
+      'Vintage Pokemon', 'BRING (Vintage)',
+    ]},
+  ],
+  kyoto: [
+    { cat: '🏨 Stay', items: ['Hyatt Regency Kyoto · Res# 73294427500687'] },
+    { cat: '⛩️ Sights & Culture', items: [
+      'Arashiyama Bamboo Forest', 'Tenryu-ji', 'Fushimi Inari Taisha',
+      'Nonomiya Shrine', 'Kifune Shrine', 'Kiyomizu-dera',
+      'Gion District [Geisha]', 'Hanamikoji Street', 'Kyoto Imperial Palace',
+      'Gekkeikan Ōkura Sake Museum', 'Nintendo Museum',
+    ]},
+    { cat: '🍽️ Eat & Drink', items: [
+      'Hikiniku to Come (Kyoto)', 'Kichi Kichi Omurice',
+      'Kyoto Gyoza Enen Gion', 'Gion Sushi Shokichi',
+      'Itoh Dining', 'Saryo Tesshin', 'Yamamoto Menzou',
+      'LURRA°', 'K36 (The Bar & Rooftop)', 'L\'Escamoteur',
+      'House of KI NO BI', 'LE LABO Matcha',
+    ]},
+    { cat: '🛍️ Shop & Markets', items: [
+      'Nishiki Market', 'Kyoto Sanjo Street Market',
+      'BRING Kyoto Kawaramachi', 'Kimono Tea Ceremony MAIKO',
+    ]},
+  ],
+  osaka: [
+    { cat: '🏨 Stay', items: ['Moxy Osaka Honmachi · Res# 73294431140885'] },
+    { cat: '🎨 Experience', items: [
+      'Universal Studios Japan', 'The Wizarding World of Harry Potter',
+      'Super Nintendo World Japan', 'Cup Noodles Museum Osaka',
+      'Sumo Studio Osaka', 'teamLab Biovortex',
+      'Osaka Aquarium Kaiyukan',
+    ]},
+    { cat: '⛩️ Sights & Culture', items: [
+      'Nara Park — Deers', 'Tsutenkaku Tower',
+      'Abeno Harukas', 'Kuchu Teien Observatory',
+      'Kuromon Market', 'Akashic Records',
+    ]},
+    { cat: '🍽️ Eat & Drink', items: [
+      'Gyozaclub Rocklee', 'Sushi Gotengo OSAKA',
+      'Umeda Sakaba Sushi-Kin', 'Sushi Kazenogi — 鮨かぜのぎ',
+      'Conveyor Belt Sushi — Daiki', 'Suntory Yamazaki Distillery',
+      'Mochi Mochi',
+    ]},
+    { cat: '🛍️ Shop', items: [
+      'you&me Rings — glänta osaka',
+    ]},
+  ],
+};
+
+// ── PLACES VIEW ─────────────────────────────────────────────
+function PlacesView() {
+  const cityOrder = [
+    { id: 'tokyo', name: 'Tokyo', jp: '東京' },
+    { id: 'kyoto', name: 'Kyoto', jp: '京都' },
+    { id: 'osaka', name: 'Osaka', jp: '大阪' },
+  ];
+  const total = cityOrder.reduce((sum, c) => sum + PLACES[c.id].reduce((s, cat) => s + cat.items.length, 0), 0);
+
+  return (
+    <div className="places-view" id="places-printable">
+      <div className="places-header">
+        <div className="places-header-dates">Japan · Honeymoon 2026</div>
+        <div className="places-header-title">Places to Visit</div>
+        <div className="places-header-sub">{total} locations across Tokyo, Kyoto & Osaka</div>
+        <button className="places-print-btn" onClick={() => window.print()}>⎙ Save as PDF</button>
+      </div>
+      <div className="places-cities">
+        {cityOrder.map(city => (
+          <div key={city.id} className="places-city-block">
+            <div className="places-city-title">
+              {city.name}
+              <span className="places-city-jp">{city.jp}</span>
+            </div>
+            {PLACES[city.id].map(cat => (
+              <div key={cat.cat} className="places-cat">
+                <div className="places-cat-label">{cat.cat}</div>
+                {cat.items.map((item, i) => (
+                  <div key={i} className="places-item">
+                    <div className="places-dot" />
+                    {item}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── MAP VIEW ────────────────────────────────────────────────
+function MapView() {
+  const MAP_ID = '1Pg5qux8_ovzXRIO-wHMl-7wD54p4qII';
+  const embedUrl = `https://www.google.com/maps/d/embed?mid=${MAP_ID}&ehbc=2E312F&noprof=1`;
+  const openUrl = `https://www.google.com/maps/d/viewer?mid=${MAP_ID}`;
+
+  const legend = [
+    { color: '#e8604c', label: 'Tokyo' },
+    { color: '#f7c948', label: 'Kyoto' },
+    { color: '#4ecdc4', label: 'Osaka' },
+    { color: '#a78bfa', label: 'Okinawa' },
+  ];
+
+  return (
+    <div className="map-view">
+      <div className="map-header">
+        <div className="map-header-dates">Japan · Honeymoon 2026</div>
+        <div className="map-header-title">Our Map</div>
+        <div className="map-header-sub">All pins, restaurants & sites across the journey</div>
+      </div>
+      <div className="map-legend">
+        {legend.map(l => (
+          <div key={l.label} className="map-legend-item">
+            <div className="map-legend-dot" style={{ background: l.color }} />
+            {l.label}
+          </div>
+        ))}
+      </div>
+      <div className="map-frame-wrap">
+        <iframe
+          src={embedUrl}
+          title="Japan Honeymoon Map"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+      <a href={openUrl} target="_blank" rel="noopener noreferrer" className="map-open-btn"
+        onClick={e => e.stopPropagation()}>
+        ↗ Open Full Map in Google Maps
+      </a>
+    </div>
+  );
+}
+
+// ── CITY VIEW ───────────────────────────────────────────────
+function CityView({ city }) {
+  const [lightbox, setLightbox] = useState(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e) => { if (e.key === 'Escape') setLightbox(null); };
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox]);
+
+  return (
+    <div>
+      <div className="city-hero">
+        <CityHeroBg city={city} />
+        <div className="city-hero-overlay" />
+        <div className="city-hero-content">
+          <div className="city-hero-dates">{city.dates} · {city.nights}</div>
+          <div className="city-hero-name">
+            {city.name.split('').map((c, i) => (
+              <span key={i} style={{
+                display: 'inline-block',
+                animation: `fadeUp 0.6s ease ${i * 0.06 + 0.1}s both`
+              }}>{c}</span>
+            ))}
+            {city.hotel && <em style={{fontSize: '0.45em', display: 'block', letterSpacing: '0.05em', marginTop: 8}}>
+              {city.hotel}{city.hotelRes && <span style={{opacity: 0.6, fontSize: '0.8em', marginLeft: 10}}>Res# {city.hotelRes}</span>}
+            </em>}
+          </div>
+          <div className="city-hero-jp">{city.jp}</div>
+        </div>
+      </div>
+
+      <div className="city-content">
+        {city.tickets.length > 0 && (
+          <div className="tickets-row">
+            {city.tickets.map((t, i) => (
+              <div key={i} className="ticket">
+                <div className="ticket-icon">{t.icon}</div>
+                <div>
+                  <div className="ticket-label">Confirmed Ticket</div>
+                  <div className="ticket-name">{t.label}</div>
+                  <div className="ticket-detail">{t.detail}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="days-label">Itinerary</div>
+        <div className="days-grid">
+          {city.days.map((day, i) => (
+            <DayCard key={day.num} day={day} idx={i} />
+          ))}
+        </div>
+
+        {city.extras.length > 0 && (
+          <div className="extras">
+            <div className="extras-title">Also Consider</div>
+            <div className="extras-grid">
+              {city.extras.map((e, i) => (
+                <div key={i} className="extra-card">
+                  <div className="extra-card-icon">{e.icon}</div>
+                  <div className="extra-card-name">{e.name}</div>
+                  <div className="extra-card-note">{e.note}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {city.maps && city.maps.length > 0 && (
+          <div className="maps">
+            <div className="maps-title">Maps</div>
+            <div className="maps-grid">
+              {city.maps.map((m, i) => (
+                <button
+                  key={i}
+                  className="map-thumb"
+                  onClick={() => setLightbox(m)}
+                  aria-label={`Open ${m.name}`}
+                >
+                  <div className="map-thumb-preview">
+                    <embed src={`${m.src}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`} type="application/pdf" />
+                    <div className="map-thumb-zoom" aria-hidden="true">⤢</div>
+                  </div>
+                  <div className="map-thumb-body">
+                    <div className="map-thumb-label">{m.label}</div>
+                    <div className="map-thumb-name">{m.name}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {lightbox && (
+        <div className="lightbox" onClick={(e) => { if (e.target === e.currentTarget) setLightbox(null); }}>
+          <div className="lightbox-header">
+            <div>
+              <div className="lightbox-eyebrow">{lightbox.label}</div>
+              <div className="lightbox-title">{lightbox.name}</div>
+            </div>
+            <div className="lightbox-actions">
+              <a className="lightbox-btn" href={lightbox.src} target="_blank" rel="noopener noreferrer">Open ↗</a>
+              <button className="lightbox-btn" onClick={() => setLightbox(null)}>Close ✕</button>
+            </div>
+          </div>
+          <div className="lightbox-frame">
+            <embed src={`${lightbox.src}#view=FitH`} type="application/pdf" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── APP ─────────────────────────────────────────────────────
+function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const [activeCity, setActiveCity] = useState(() => {
+    return localStorage.getItem('jp-city') || 'tokyo';
+  });
+  const isMap = activeCity === 'map';
+  const isPlaces = activeCity === 'places';
+  const [tweaksVisible, setTweaksVisible] = useState(false);
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+
+  const city = CITIES.find(c => c.id === activeCity);
+
+  useEffect(() => {
+    localStorage.setItem('jp-city', activeCity);
+  }, [activeCity]);
+
+  // Tweaks messaging
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const setTweak = (key, val) => {
+    const next = { ...tweaks, [key]: val };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+  };
+
+  const handleReveal = () => {
+    setShowIntro(false);
+  };
+
+  return (
+    <>
+      {/* INTRO */}
+      <div className={`intro ${showIntro ? '' : 'hidden'}`}>
+        <Petals />
+        <div className="intro-jp">日本 · Honeymoon 2026</div>
+        <div className="intro-title">
+          Japan
+        </div>
+        <div className="intro-sub">May 19 – June 2, 2026 · With Love</div>
+        <div className="intro-line" />
+        <button className="intro-btn" onClick={handleReveal}>
+          Begin the Journey ›
+        </button>
+      </div>
+
+      {/* MAIN */}
+      <div className="app" style={{ opacity: showIntro ? 0 : 1, transition: 'opacity 0.8s ease 0.2s' }}>
+        <header className="header">
+          <div className="header-logo">日本 · <span>Honeymoon</span></div>
+          <div className="header-dates">May 19 – June 2, 2026</div>
+        </header>
+
+        <nav className="city-nav">
+          {CITIES.map(c => (
+            <button key={c.id} className={`city-tab ${activeCity === c.id ? 'active' : ''}`}
+              onClick={() => setActiveCity(c.id)}>
+              {c.name}
+              <span className="tab-jp">{c.jp}</span>
+            </button>
+          ))}
+          <button className={`city-tab ${activeCity === 'map' ? 'active' : ''}`}
+            onClick={() => setActiveCity('map')}>
+            Map
+            <span className="tab-jp">地図</span>
+          </button>
+          <button className={`city-tab ${activeCity === 'places' ? 'active' : ''}`}
+            onClick={() => setActiveCity('places')}>
+            Places
+            <span className="tab-jp">場所</span>
+          </button>
+        </nav>
+
+        {isMap ? <MapView /> : isPlaces ? <PlacesView /> : <CityView city={city} key={activeCity} />}
+
+        <footer className="route-bar">
+          <span className="route-city" style={{fontSize: '12px', color: 'var(--cream2)', opacity: 0.5, marginRight: 8}}>DFW</span>
+          <span className="route-arrow">→</span>
+          {CITIES.map((c, i) => (
+            <React.Fragment key={c.id}>
+              <span className={`route-city ${activeCity === c.id ? 'active' : ''}`}
+                onClick={() => setActiveCity(c.id)}>{c.name}</span>
+              {i < CITIES.length - 1 && <span className="route-arrow">→</span>}
+            </React.Fragment>
+          ))}
+          <span className="route-arrow">→</span>
+          <span className="route-city" style={{fontSize: '12px', color: 'var(--cream2)', opacity: 0.5, marginLeft: 8}}>DFW</span>
+        </footer>
+      </div>
+
+      {/* TWEAKS */}
+      <div className={`tweaks-panel ${tweaksVisible ? 'visible' : ''}`}>
+        <div className="tweaks-title">Tweaks</div>
+        <div className="tweak-row">
+          <div className="tweak-label">Accent Color</div>
+          <div className="tweak-options">
+            {['sakura', 'gold', 'indigo'].map(a => (
+              <button key={a} className={`tweak-btn ${tweaks.accent === a ? 'active' : ''}`}
+                onClick={() => setTweak('accent', a)}>{a}</button>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-label">Density</div>
+          <div className="tweak-options">
+            {['compact', 'comfortable'].map(d => (
+              <button key={d} className={`tweak-btn ${tweaks.density === d ? 'active' : ''}`}
+                onClick={() => setTweak('density', d)}>{d}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
